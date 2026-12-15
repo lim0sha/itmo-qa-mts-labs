@@ -1,13 +1,19 @@
 package ru.mts.itmo.finalwork;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.*;
+
 import java.sql.*;
 import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("assignment")
 class DbStudentTest {
-    @Test @Tag("db") @Tag("smoke") @DisplayName("DB01: Создайте заказ и проверьте его через прямой SELECT: owner/title/quantity/total_rub/status.")
+    @Test
+    @Tag("db")
+    @Tag("smoke")
+    @DisplayName("DB01: Создайте заказ и проверьте его через прямой SELECT: owner/title/quantity/total_rub/status.")
     void DB01_savedOrderHasExpectedColumns() throws Exception {
         try (TestSupport t = new TestSupport()) {
             JsonNode created = App.JSON.readTree(t.request("POST", "/api/orders", "alice", "{\"title\":\"  Книга  \",\"quantity\":4}").body());
@@ -27,7 +33,9 @@ class DbStudentTest {
         }
     }
 
-    @Test @Tag("db") @DisplayName("DB02: Через прямой INSERT попытайтесь записать quantity=0: SQLState 23513. Проверьте отсутствие строки.")
+    @Test
+    @Tag("db")
+    @DisplayName("DB02: Через прямой INSERT попытайтесь записать quantity=0: SQLState 23513. Проверьте отсутствие строки.")
     void DB02_databaseRejectsInvalidQuantity() throws Exception {
         try (TestSupport t = new TestSupport();
              Connection c = t.app.database().connection();

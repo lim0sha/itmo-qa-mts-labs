@@ -1,12 +1,18 @@
 package ru.mts.itmo.finalwork;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.*;
+
 import java.net.http.HttpResponse;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("assignment")
 class ApiStudentTest {
-    @Test @Tag("api") @Tag("smoke") @DisplayName("API01: POST /api/orders от alice: статус 201, поля владельца/суммы/состояния и чтение созданного ID.")
+    @Test
+    @Tag("api")
+    @Tag("smoke")
+    @DisplayName("API01: POST /api/orders от alice: статус 201, поля владельца/суммы/состояния и чтение созданного ID.")
     void API01_createOrderOverHttp() throws Exception {
         try (TestSupport t = new TestSupport()) {
             HttpResponse<String> created = t.request("POST", "/api/orders", "alice", "{\"title\":\"Книга\",\"quantity\":3}");
@@ -25,7 +31,9 @@ class ApiStudentTest {
         }
     }
 
-    @Test @Tag("api") @DisplayName("API02: POST с количеством 6: статус 400, code VALIDATION, новая запись не появилась.")
+    @Test
+    @Tag("api")
+    @DisplayName("API02: POST с количеством 6: статус 400, code VALIDATION, новая запись не появилась.")
     void API02_invalidQuantityIsRejected() throws Exception {
         try (TestSupport t = new TestSupport()) {
             HttpResponse<String> rejected = t.request("POST", "/api/orders", "alice", "{\"title\":\"Книга\",\"quantity\":6}");
@@ -36,7 +44,9 @@ class ApiStudentTest {
         }
     }
 
-    @Test @Tag("api") @DisplayName("API03: Создайте заказ alice, прочитайте его от bob: 403, FORBIDDEN, ответ не содержит название заказа.")
+    @Test
+    @Tag("api")
+    @DisplayName("API03: Создайте заказ alice, прочитайте его от bob: 403, FORBIDDEN, ответ не содержит название заказа.")
     void API03_anotherUserCannotRead() throws Exception {
         try (TestSupport t = new TestSupport()) {
             JsonNode created = App.JSON.readTree(t.request("POST", "/api/orders", "alice", "{\"title\":\"Секретный подарок\",\"quantity\":1}").body());

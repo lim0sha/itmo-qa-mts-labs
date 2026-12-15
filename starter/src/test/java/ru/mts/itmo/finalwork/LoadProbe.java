@@ -1,3 +1,5 @@
+package ru.mts.itmo.finalwork;
+
 import java.net.*;
 import java.net.http.*;
 import java.nio.file.*;
@@ -10,12 +12,11 @@ import java.util.concurrent.atomic.*;
 class LoadProbe {
     record Sample(int id,int status,double millis) { }
     public static void main(String[] args) throws Exception {
-        if(args.length==0)throw new IllegalArgumentException("java tools/LoadProbe.java http://127.0.0.1:8080 [100] [2]");
-        URI base=URI.create(args[0]);
-        if(!base.getScheme().equals("http")||!Set.of("127.0.0.1","localhost","[::1]","::1").contains(base.getHost())||base.getUserInfo()!=null||base.getQuery()!=null||!(base.getPath().isEmpty()||base.getPath().equals("/")))throw new IllegalArgumentException("Разрешён только локальный учебный HTTP-стенд");
+        URI base=URI.create(args.length>0?args[0]:"http://127.0.0.1:8080");
+        if(!base.getScheme().equals("http")||!Set.of("127.0.0.1","localhost","[::1]","::1").contains(base.getHost())||base.getUserInfo()!=null||base.getQuery()!=null||!(base.getPath().isEmpty()||base.getPath().equals("/")))throw new IllegalArgumentException("???????? ?????? ????????? HTTP-?????");
         int total=args.length>1?Integer.parseInt(args[1]):100,threads=args.length>2?Integer.parseInt(args[2]):2;
-        if(total<10||total>200||threads<1||threads>4)throw new IllegalArgumentException("Запросы 10..200, пользователи 1..4");
-        Path out=Path.of("artifacts","load_"+Instant.now().toEpochMilli());Files.createDirectories(out);
+        if(total<10||total>200||threads<1||threads>4)throw new IllegalArgumentException("??????? 10..200, ???????????? 1..4");
+        Path out=projectDir().resolve("artifacts").resolve("load_"+Instant.now().toEpochMilli());Files.createDirectories(out);
         List<Sample> samples=Collections.synchronizedList(new ArrayList<>());AtomicInteger sequence=new AtomicInteger();
         try(HttpClient client=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).followRedirects(HttpClient.Redirect.NEVER).build()) {
             HttpRequest request=HttpRequest.newBuilder(base.resolve("/api/orders")).timeout(Duration.ofSeconds(3)).header("Authorization","Bearer student-alice").GET().build();
@@ -39,5 +40,14 @@ class LoadProbe {
             Files.writeString(out.resolve("summary.properties"),result);System.out.println(out.toAbsolutePath()+"\n"+result);
             if(samples.isEmpty()||errors>0)System.exit(1);
         }
+    }
+
+
+    static Path projectDir() {
+        Path cwd = Path.of("").toAbsolutePath().normalize();
+        if (Files.exists(cwd.resolve("pom.xml"))) return cwd;
+        Path starter = cwd.resolve("starter");
+        if (Files.exists(starter.resolve("pom.xml"))) return starter;
+        return cwd;
     }
 }

@@ -15,7 +15,7 @@ Docker и внешний сервер БД для локальной работ�
 ```bash
 mvn -B -ntp test-compile
 mvn -B -ntp exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install chromium"
-java tools/RunChecks.java preflight
+java src/test/java/ru/mts/itmo/finalwork/RunChecks.java preflight
 ```
 
 Linux: вместо `install chromium` используется `install --with-deps chromium`;
@@ -50,10 +50,15 @@ ApiStudentTest, DbStudentTest и UiStudentTest находятся десять T
 БД доступна через `t.app.database().connection()`.
 
 ```bash
-mvn test -Dtest=UnitStudentTest
-java tools/RunChecks.java full
-java tools/RunChecks.java smoke
-java tools/RunChecks.java failure
+cd starter
+
+mvn -B -ntp test -Dtest=UnitStudentTest
+mvn -B -ntp test
+
+java src/test/java/ru/mts/itmo/finalwork/RunChecks.java preflight
+java src/test/java/ru/mts/itmo/finalwork/RunChecks.java full
+java src/test/java/ru/mts/itmo/finalwork/RunChecks.java smoke
+java src/test/java/ru/mts/itmo/finalwork/RunChecks.java failure
 ```
 
 Первый `full` в исходной заготовке **обязан вернуть ненулевой exit code**: десять
@@ -62,7 +67,7 @@ java tools/RunChecks.java failure
 свойство demo.fail; это отрицательное доказательство, оно не меняет исходники.
 Следующий `full` снова выполняется без инъекции ошибки.
 
-RunChecks делает clean, запускает тесты, проверяет ID/пропуски/ошибки, строит
+ru.mts.itmo.finalwork.RunChecks делает clean, запускает тесты, проверяет ID/пропуски/ошибки, строит
 Allure даже после падения, копирует исходные результаты в отдельный каталог
 artifacts и возвращает ненулевой код при любой неуспешной проверке. Смотрите
 maven.log, allure.log и summary.properties. При ошибке загрузки Allure тестовый
@@ -77,12 +82,12 @@ maven.log, allure.log и summary.properties. При ошибке загрузк�
 Поместите содержимое starter в корень своего учебного репозитория GitLab,
 включая `.gitlab-ci.yml`. Преподаватель должен заранее выдать рабочий runner,
 поддерживающий контейнер Maven/JDK 21 и установку Chromium в job. Pipeline
-использует тот же RunChecks. Обычный CHECK_MODE=full; отдельный запуск с
+использует тот же ru.mts.itmo.finalwork.RunChecks. Обычный CHECK_MODE=full; отдельный запуск с
 CHECK_MODE=failure должен стать красным с доступными артефактами. Не ставьте
 allow_failure и не заменяйте ошибку на `|| true`. Для отдельной проверки среды
 можно запускать CHECK_MODE=preflight, но это не зачётный pipeline.
 
-Локальный RunChecks подтверждает команды и сохранение файлов, а не факт работы
+Локальный ru.mts.itmo.finalwork.RunChecks подтверждает команды и сохранение файлов, а не факт работы
 GitLab runner. При timeout/отмене загрузка артефактов не гарантируется. Если
 ошибка произошла в before_script, до тестов, это проблема подготовки среды,
 а не демонстрация падения теста.
@@ -90,7 +95,7 @@ GitLab runner. При timeout/отмене загрузка артефактов
 ## Нагрузка — второй терминал при запущенном приложении
 
 ```bash
-java tools/LoadProbe.java http://127.0.0.1:8080 100 2
+java src/test/java/ru/mts/itmo/finalwork/LoadProbe.java http://127.0.0.1:8080 100 2
 ```
 
 Пять прогревочных GET /api/orders исключены из результатов. Затем два пользователя
@@ -108,7 +113,7 @@ summary сохраняются в `artifacts/load_...`. p95 считается n
 - [GitLab: artifacts](https://docs.gitlab.com/ci/yaml/#artifactswhen)
 
 Необязательные переменные для администратора: PLAYWRIGHT_BROWSERS_PATH — место
-установки браузера; WORKSHOP_MAVEN_REPO — изолированный Maven-кэш для RunChecks;
+установки браузера; WORKSHOP_MAVEN_REPO — изолированный Maven-кэш для ru.mts.itmo.finalwork.RunChecks;
 WORKSHOP_BROWSER — явный executable только для диагностики совместимости.
 Стандартный проверяемый маршрут использует браузер закреплённой версии без
 WORKSHOP_BROWSER. Не применяйте настройки этих переменных глобально.
@@ -117,13 +122,13 @@ WORKSHOP_BROWSER. Не применяйте настройки этих пере
 
 - Windows 10, JDK 21.0.6 (Microsoft), Maven 3.9.9, Playwright 1.56.0 (Chromium 141, build v1194).
 - Подготовка браузера: `mvn -B -ntp exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install chromium"`.
-- Все тесты: `mvn -B -ntp test`; полный контроль: `java tools/RunChecks.java full`.
-- Smoke: `java tools/RunChecks.java smoke` (помечены API01, DB01, UI01).
-- Нагрузка: поднять `mvn compile exec:java -Dexec.mainClass=ru.mts.itmo.finalwork.App`, затем `java tools/LoadProbe.java http://127.0.0.1:8080 100 2`.
+- Все тесты: `mvn -B -ntp test`; полный контроль: `java src/test/java/ru/mts/itmo/finalwork/RunChecks.java full`.
+- Smoke: `java src/test/java/ru/mts/itmo/finalwork/RunChecks.java smoke` (помечены API01, DB01, UI01).
+- Нагрузка: поднять `mvn compile exec:java -Dexec.mainClass=ru.mts.itmo.finalwork.App`, затем `java src/test/java/ru/mts/itmo/finalwork/LoadProbe.java http://127.0.0.1:8080 100 2`.
 
 ## GitHub Actions (альтернатива GitLab CI)
 
-Workflow `.github/workflows/checks.yml` повторяет зачётный прогон на бесплатном runner GitHub: JDK 21, установка Chromium, `java tools/RunChecks.java`, выгрузка артефактов при любом исходе.
+Workflow `.github/workflows/checks.yml` повторяет зачётный прогон на бесплатном runner GitHub: JDK 21, установка Chromium, `java src/test/java/ru/mts/itmo/finalwork/RunChecks.java`, выгрузка артефактов при любом исходе.
 
 - Обычный прогон: push в ветку с проектом запускает `check_mode=full` автоматически.
 - Ручной запуск: `gh workflow run checks.yml --ref final-project -f check_mode=full` или `-f check_mode=failure`. Кнопка Run workflow в UI видна, только если workflow есть в ветке по умолчанию.

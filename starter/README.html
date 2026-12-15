@@ -31,7 +31,7 @@ Docker и внешний сервер БД для локальной работ�
 <p>Из этой папки выполните:</p>
 <pre><code class="language-bash">mvn -B -ntp test-compile
 mvn -B -ntp exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args=&quot;install chromium&quot;
-java tools/RunChecks.java preflight
+java tools/ru.mts.itmo.finalwork.RunChecks.java preflight
 </code></pre>
 <p>Linux: вместо <code>install chromium</code> используется <code>install --with-deps chromium</code>;
 системные пакеты устанавливает преподаватель/администратор заранее. CLI берётся
@@ -57,16 +57,16 @@ ApiStudentTest, DbStudentTest и UiStudentTest находятся десять T
 Метод <code>request</code> отправляет настоящий HTTP, <code>page</code> открывает настоящий Chromium.
 БД доступна через <code>t.app.database().connection()</code>.</p>
 <pre><code class="language-bash">mvn test -Dtest=UnitStudentTest
-java tools/RunChecks.java full
-java tools/RunChecks.java smoke
-java tools/RunChecks.java failure
+java tools/ru.mts.itmo.finalwork.RunChecks.java full
+java tools/ru.mts.itmo.finalwork.RunChecks.java smoke
+java tools/ru.mts.itmo.finalwork.RunChecks.java failure
 </code></pre>
 <p>Первый <code>full</code> в исходной заготовке <strong>обязан вернуть ненулевой exit code</strong>: десять
 сценариев пропущены. Smoke тоже не готов, пока вы не выбрали и не пометили три
 сценария. В <code>failure</code> намеренно падает только технический pipelineSignal через
 свойство demo.fail; это отрицательное доказательство, оно не меняет исходники.
 Следующий <code>full</code> снова выполняется без инъекции ошибки.</p>
-<p>RunChecks делает clean, запускает тесты, проверяет ID/пропуски/ошибки, строит
+<p>ru.mts.itmo.finalwork.RunChecks делает clean, запускает тесты, проверяет ID/пропуски/ошибки, строит
 Allure даже после падения, копирует исходные результаты в отдельный каталог
 artifacts и возвращает ненулевой код при любой неуспешной проверке. Смотрите
 maven.log, allure.log и summary.properties. При ошибке загрузки Allure тестовый
@@ -78,16 +78,16 @@ maven.log, allure.log и summary.properties. При ошибке загрузк�
 <p>Поместите содержимое starter в корень своего учебного репозитория GitLab,
 включая <code><a href=".gitlab-ci.yml">.gitlab-ci.yml</a></code>. Преподаватель должен заранее выдать рабочий runner,
 поддерживающий контейнер Maven/JDK 21 и установку Chromium в job. Pipeline
-использует тот же RunChecks. Обычный CHECK_MODE=full; отдельный запуск с
+использует тот же ru.mts.itmo.finalwork.RunChecks. Обычный CHECK_MODE=full; отдельный запуск с
 CHECK_MODE=failure должен стать красным с доступными артефактами. Не ставьте
 allow_failure и не заменяйте ошибку на <code>|| true</code>. Для отдельной проверки среды
 можно запускать CHECK_MODE=preflight, но это не зачётный pipeline.</p>
-<p>Локальный RunChecks подтверждает команды и сохранение файлов, а не факт работы
+<p>Локальный ru.mts.itmo.finalwork.RunChecks подтверждает команды и сохранение файлов, а не факт работы
 GitLab runner. При timeout/отмене загрузка артефактов не гарантируется. Если
 ошибка произошла в before_script, до тестов, это проблема подготовки среды,
 а не демонстрация падения теста.</p>
 <h2 id="_4">Нагрузка — второй терминал при запущенном приложении</h2>
-<pre><code class="language-bash">java tools/LoadProbe.java http://127.0.0.1:8080 100 2
+<pre><code class="language-bash">java tools/ru.mts.itmo.finalwork.LoadProbe.java http://127.0.0.1:8080 100 2
 </code></pre>
 <p>Пять прогревочных GET /api/orders исключены из результатов. Затем два пользователя
 делают до 100 запросов с паузой 100 мс после каждого ответа. Допустимо 10–200
@@ -103,7 +103,7 @@ summary сохраняются в <code>artifacts/load_...</code>. p95 счит�
 <li><a href="https://docs.gitlab.com/ci/yaml/#artifactswhen">GitLab: artifacts</a></li>
 </ul>
 <p>Необязательные переменные для администратора: PLAYWRIGHT_BROWSERS_PATH — место
-установки браузера; WORKSHOP_MAVEN_REPO — изолированный Maven-кэш для RunChecks;
+установки браузера; WORKSHOP_MAVEN_REPO — изолированный Maven-кэш для ru.mts.itmo.finalwork.RunChecks;
 WORKSHOP_BROWSER — явный executable только для диагностики совместимости.
 Стандартный проверяемый маршрут использует браузер закреплённой версии без
 WORKSHOP_BROWSER. Не применяйте настройки этих переменных глобально.</p><footer>ИТМО · Тестирование ПО · Итоговая работа · <a href="README.md">Markdown-исходник</a> · <a href="../SHA256SUMS.txt">SHA256 файлов</a></footer></main></body></html>

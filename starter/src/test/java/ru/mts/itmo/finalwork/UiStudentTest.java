@@ -1,11 +1,16 @@
 package ru.mts.itmo.finalwork;
+
 import com.microsoft.playwright.Page;
 import org.junit.jupiter.api.*;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("assignment")
 class UiStudentTest {
-    @Test @Tag("ui") @Tag("smoke") @DisplayName("UI01: В реальном Chromium создайте заказ из 3 единиц: успех, сумма 2700 и NEW. Затем отмените его и проверьте CANCELLED.")
+    @Test
+    @Tag("ui")
+    @Tag("smoke")
+    @DisplayName("UI01: В реальном Chromium создайте заказ из 3 единиц: успех, сумма 2700 и NEW. Затем отмените его и проверьте CANCELLED.")
     void UI01_createAndCancelInBrowser() throws Exception {
         try (TestSupport t = new TestSupport()) {
             Page page = t.page();
@@ -23,7 +28,9 @@ class UiStudentTest {
         }
     }
 
-    @Test @Tag("ui") @DisplayName("UI02: Отправьте пустое название. Форма имеет novalidate: запрос доходит до API. Проверьте текст серверной ошибки и отсутствие строки.")
+    @Test
+    @Tag("ui")
+    @DisplayName("UI02: Отправьте пустое название. Форма имеет novalidate: запрос доходит до API. Проверьте текст серверной ошибки и отсутствие строки.")
     void UI02_showServerValidationError() throws Exception {
         try (TestSupport t = new TestSupport()) {
             Page page = t.page();
